@@ -5,6 +5,7 @@
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch {} },
@@ -12,16 +13,7 @@
     sset(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
   };
 
-  /* ---------- Theme ---------- */
   const root = document.documentElement;
-  const savedTheme = store.get("theme");
-  if (savedTheme) root.dataset.theme = savedTheme;
-  else if (window.matchMedia("(prefers-color-scheme: light)").matches) root.dataset.theme = "light";
-  $("#themeToggle").addEventListener("click", () => {
-    const next = root.dataset.theme === "light" ? "dark" : "light";
-    root.dataset.theme = next;
-    store.set("theme", next);
-  });
 
   /* ---------- Nav, burger, progress, active link ---------- */
   const nav = $("#nav"), progress = $("#progress"), links = $("#navLinks"), burger = $("#burger");
@@ -65,17 +57,25 @@
   observeReveals(document);
 
   /* ---------- Name scramble ---------- */
-  const scramble = el => {
-    const final = el.dataset.scramble, chars = "!<>-_\\/[]{}=+*^?#01";
-    const t0 = performance.now(), dur = 900;
-    const id = setInterval(() => {
-      const p = (performance.now() - t0) / dur;
-      if (p >= 1) { clearInterval(id); el.textContent = final; return; }
-      el.textContent = final.split("").map((c, i) =>
-        c === " " || p > i / final.length ? c : chars[(Math.random() * chars.length) | 0]).join("");
-    }, 40);
+  const nameEl = $("[data-scramble]");
+  const NAME = nameEl.dataset.scramble, GLYPHS = "!<>-_\\/[]{}=+*^?#01";
+  if (!reduced) {
+    nameEl.setAttribute("aria-label", NAME);
+    nameEl.classList.add("split");
+    let n = 0;
+    nameEl.innerHTML = NAME.split(" ").map(w => `<span class="word" aria-hidden="true">${
+      w.split("").map(c => `<span class="ch" style="--c:${n++}">${esc(c)}</span>`).join("")}</span>`).join(" ");
+  }
+  // each letter flickers through random glyphs, then locks in as it lands
+  const scrambleName = () => {
+    $$(".ch", nameEl).forEach((ch, i) => {
+      const final = ch.textContent, settle = 520 + i * 55, t0 = performance.now();
+      const id = setInterval(() => {
+        if (performance.now() - t0 > settle) { clearInterval(id); ch.textContent = final; return; }
+        ch.textContent = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+      }, 45);
+    });
   };
-  if (!reduced) setTimeout(() => scramble($("[data-scramble]")), 250);
 
   /* ---------- Typed roles ---------- */
   const roles = [
@@ -86,6 +86,7 @@
     "Android & IoT developer",
   ];
   const typed = $("#typed");
+  let startTyped = () => {};
   if (reduced) typed.textContent = roles[0];
   else {
     let r = 0, i = 0, del = false;
@@ -97,7 +98,7 @@
       else if (i > 0) { i--; setTimeout(loop, 22); }
       else { del = false; r = (r + 1) % roles.length; setTimeout(loop, 300); }
     };
-    setTimeout(loop, 900);
+    startTyped = () => setTimeout(loop, 1250);
   }
 
   /* ---------- Terminal ---------- */
@@ -111,14 +112,14 @@
     { out: [["", "android_club_insat/ "], ["m", "# 2026 → 2027"]] },
     { cmd: "ls certs/ --issuer=cisco" },
     { out: [["k", "ccna-itn.badge  ccna-srwe.badge  ccna-ensa.badge"]] },
+    { cmd: "ls projects/ --team" },
+    { out: [["k", "routeguard-lab/  agrisense-ai/  hopital-ro/  esp32-wifi-scanner/"]] },
     { cmd: "./achievements --top" },
-    { out: [["w", "[#4] "], ["", "MPI Competition — model accuracy (0.7051)"]] },
     { out: [["w", "[TB] "], ["", "Baccalauréat Sciences 2024 — mention Très Bien"]] },
     { cmd: "echo $STATUS" },
     { out: [["c", "✔ open to internships"]] },
   ];
   const term = $("#term");
-  const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const prompt = '<span class="c">➜</span> <span class="k">~</span> ';
   const renderOut = segs => segs.map(([c, t]) => c ? `<span class="${c}">${esc(t)}</span>` : esc(t)).join("");
   const runTerminal = async () => {
@@ -158,7 +159,6 @@
     if (e.isIntersecting) { countUp(e.target); countObs.unobserve(e.target); }
   }), { threshold: 0.6 });
   $$("[data-count]").forEach(el => countObs.observe(el));
-  $(".award-card").addEventListener("revealed", e => e.currentTarget.classList.add("in"));
 
   /* ---------- Tilt + spotlight + magnetic ---------- */
   const bindTilt = scope => {
@@ -205,9 +205,17 @@
     }));
   };
   const packets = [];
+  let bornAt = 0;
   const draw = () => {
     if (!running) return;
     ctx.clearRect(0, 0, W, H);
+    const bp = reduced ? 1 : bornAt ? Math.min((performance.now() - bornAt) / 1800, 1) : 0;
+    const k = 1 - Math.pow(1 - bp, 4);
+    if (k === 0) { requestAnimationFrame(draw); return; }
+    if (k < 1) {
+      ctx.save();
+      ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.rotate((1 - k) * 0.5); ctx.translate(-W / 2, -H / 2);
+    }
     const maxD = 140;
     for (const p of nodes) {
       p.x += p.vx; p.y += p.vy; p.pulse += 0.02;
@@ -240,13 +248,13 @@
       ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
       ctx.shadowBlur = 0;
     }
+    if (k < 1) ctx.restore();
     requestAnimationFrame(draw);
   };
   readColor(); resize();
   addEventListener("resize", resize);
   canvas.parentElement.addEventListener("pointermove", e => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
   canvas.parentElement.addEventListener("pointerleave", () => { mouse.x = mouse.y = -9999; });
-  new MutationObserver(readColor).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
   new IntersectionObserver(([e]) => { const was = running; running = e.isIntersecting; if (running && !was) draw(); }).observe(canvas);
   if (reduced) { running = false; requestAnimationFrame(() => { running = true; draw(); running = false; }); } else draw();
 
@@ -263,6 +271,33 @@
         "Kotlin Android app controls an ESP32 in real time over MQTT (HiveMQ Cloud)",
         "TRIAC dimming, DHT11 monitoring, LCD and LDR closed-loop auto-brightness",
         "Local usage history & statistics with a Room database; two documented prototypes",
+      ],
+    },
+    "RouteGuard-Lab": {
+      title: "RouteGuard Lab — BGP Hijack & RPKI", cats: ["security", "networking"], featured: true, label: "Routing security · Team",
+      desc: "A containerised multi-AS lab that performs a real BGP prefix hijack, then stops it with RPKI and Route Origin Validation, and measures how and how fast.",
+      points: [
+        "4 ASes, 6 FRRouting routers and a local RPKI (Krill CA + Routinator) over RTR, built with Containerlab",
+        "Compares two ROV deployments: reject at the eBGP edge vs. RFC 8097 community tagging downstream",
+        "Automated experiments with PCAP evidence, convergence timing and an animated Streamlit GUI",
+      ],
+    },
+    "AgriSense-AI": {
+      title: "AgriSense AI — Edge-AI Smart Farm", cats: ["iot", "ai"], label: "Edge AI · ESP32-S3 · Team",
+      desc: "Smart-farm controller on the ESP32-S3: sensor acquisition, on-device image classification, flash logging and MQTT telemetry.",
+      points: [
+        "YOLOv8n-cls (INT8, ESP-DL) classifies fire / flood / rain on the board in ~44 ms",
+        "ESP-IDF firmware, Node.js web dashboard and a Kotlin Android app over MQTT",
+        "Hardware-in-the-loop test bench driving a real board",
+      ],
+    },
+    "socket-monitoring": {
+      title: "Client–Server Network Monitoring", cats: ["networking"], label: "Networking · Python sockets",
+      desc: "Centralised CPU / RAM monitoring over TCP and UDP sockets, written in Python with the standard library only.",
+      points: [
+        "Multi-threaded TCP + UDP collector with its own text protocol (HELLO / REPORT / BYE)",
+        "Abuse protection: rate limiting, one session per IP, strikes, temporary bans, anti-spoofing",
+        "Live web dashboard + JSON API; 68 tests and CI on Linux and Windows",
       ],
     },
     "university_assistant-": {
@@ -287,6 +322,23 @@
         "Non-cryptographic hashes too: DJB2 and MurmurHash3",
       ],
     },
+    "hopital-ro-decision-suite": {
+      title: "Hospital Decision Suite (Operations Research)", cats: ["ai"], label: "Optimization · Team",
+      desc: "Decision-support suite for a regional health centre: three chained optimisation models and a web interface to drive them.",
+      points: [
+        "LP for budgets and MRI / CT hours → MILP for doctor and nurse scheduling → mixed model for blood-stock ordering",
+        "Gurobi with automatic HiGHS fallback; Streamlit + Plotly dashboard with Gantt charts and scenario comparison",
+      ],
+    },
+    "esp32-wifi-scanner": {
+      title: "ESP32 Wi-Fi Scanner & Heatmap", cats: ["iot", "networking"], label: "IoT · Wireless · Team",
+      desc: "Portable Wi-Fi analyser on the ESP32 that scans nearby access points and serves a live signal-strength dashboard from its own web server.",
+      langs: { "C++": 650910, HTML: 18853, C: 17211, Shell: 8382 },
+      points: [
+        "802.11 scanning with SSID, BSSID, RSSI, channel and encryption per access point",
+        "REST API + WebSocket streaming from the board; optional GPS-tagged heatmap with Leaflet",
+      ],
+    },
     "Dictionary-data-stucture": {
       title: "Dictionary (Hash Map) in C", cats: ["systems"], label: "Data structures · C",
       points: [
@@ -296,7 +348,19 @@
     },
   };
   const ORDER = Object.keys(CURATED);
+  // Team repos owned by friends where I'm a collaborator (GitHub doesn't list these under my repos).
+  const COLLABS = [
+    "Youssef-BCHIR/RouteGuard-Lab",
+    "Ahmedzaafouri/AgriSense-AI",
+    "Ahmedzaafouri/hopital-ro-decision-suite",
+    "Ahmedzaafouri/esp32-wifi-scanner",
+  ];
   const FALLBACK = [
+    { name: "RouteGuard-Lab", owner: "Youssef-BCHIR", description: "", stargazers_count: 3, html_url: "https://github.com/Youssef-BCHIR/RouteGuard-Lab", homepage: "", pushed_at: "2026-12-08", languages: { Python: 126907, Shell: 20849, HTML: 11906 } },
+    { name: "AgriSense-AI", owner: "Ahmedzaafouri", description: "", stargazers_count: 1, html_url: "https://github.com/Ahmedzaafouri/AgriSense-AI", homepage: "", pushed_at: "2026-11-30", languages: { Kotlin: 82992, Python: 72290, JavaScript: 56209, C: 44482 } },
+    { name: "socket-monitoring", description: "", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/socket-monitoring`, homepage: "", pushed_at: "2026-11-27", languages: { Python: 154831 } },
+    { name: "hopital-ro-decision-suite", owner: "Ahmedzaafouri", description: "", stargazers_count: 0, html_url: "https://github.com/Ahmedzaafouri/hopital-ro-decision-suite", homepage: "", pushed_at: "2026-12-02", languages: { Python: 14485 } },
+    { name: "esp32-wifi-scanner", owner: "Ahmedzaafouri", description: "", stargazers_count: 1, html_url: "https://github.com/Ahmedzaafouri/esp32-wifi-scanner", homepage: "", pushed_at: "2026-07-22", languages: {} },
     { name: "IoT-Smart-Lighting-System", description: "An end-to-end IoT smart solution utilizing an Android app to remotely control and monitor physical hardware appliances via ESP32 and MQTT.", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/IoT-Smart-Lighting-System`, homepage: "", pushed_at: "2026-11-24", languages: { Kotlin: 78932, "C++": 32234 } },
     { name: "university_assistant-", description: "A web platform that brings a student's whole academic life — subjects, assignments, exams and grades — into one place.", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/university_assistant-`, homepage: "", pushed_at: "2026-11-23", languages: { PHP: 257760, Twig: 181012, CSS: 63256, JavaScript: 15881 } },
     { name: "Wiener-s-Attack-RSA", description: "An educational platform and interactive calculator demonstrating Wiener's Attack on RSA cryptography.", stargazers_count: 2, html_url: `https://github.com/${GITHUB_USER}/Wiener-s-Attack-RSA`, homepage: `https://${GITHUB_USER}.github.io/Wiener-s-Attack-RSA/`, pushed_at: "2026-08-25", languages: { Python: 4306 } },
@@ -315,6 +379,7 @@
   const icon = {
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
     code: '<svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/></svg>',
+    team: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/></svg>',
     ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
   };
 
@@ -322,7 +387,7 @@
     const grid = $("#projectsGrid");
     grid.innerHTML = repos.map(r => {
       const meta = CURATED[r.name] || { title: r.name.replace(/[-_]+/g, " ").trim(), cats: ["other"], label: r.language || "Project" };
-      const langs = r.languages || {};
+      const langs = meta.langs || r.languages || {};
       const total = Object.values(langs).reduce((a, b) => a + b, 0) || 1;
       const top = Object.entries(langs).sort((a, b) => b[1] - a[1]).slice(0, 4);
       const bar = top.map(([l, v]) => `<i style="width:${(v / total) * 100}%;background:${LANG_COLORS[l] || "#888"}"></i>`).join("");
@@ -335,7 +400,8 @@
             <div class="p-meta"><span>${icon.star}${r.stargazers_count}</span>${r.pushed_at ? `<span class="updated">updated ${timeAgo(r.pushed_at)}</span>` : ""}</div>
           </div>
           <h3>${esc(meta.title)}</h3>
-          <p>${esc(r.description || "")}</p>
+          ${r.owner ? `<a class="p-team" href="https://github.com/${esc(r.owner)}" target="_blank" rel="noopener">${icon.team}Team project · with @${esc(r.owner)}</a>` : ""}
+          <p>${esc(meta.desc || r.description || "")}</p>
           ${points ? `<ul class="p-points">${points}</ul>` : ""}
           ${top.length ? `<div class="langbar">${bar}</div><div class="langs">${legend}</div>` : ""}
           <div class="p-bottom">
@@ -372,7 +438,7 @@
   });
 
   const loadRepos = async () => {
-    const cached = store.sget("gh-repos");
+    const cached = store.sget("gh-repos-v2");
     if (cached) {
       try {
         const { t, data } = JSON.parse(cached);
@@ -382,19 +448,25 @@
     const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=pushed`);
     if (!res.ok) throw new Error("GitHub " + res.status);
     const list = (await res.json()).filter(r => !r.fork && r.name !== GITHUB_USER && !/\.github\.io$/i.test(r.name));
+    const team = await Promise.all(COLLABS.map(async full => {
+      try { const tr = await fetch(`https://api.github.com/repos/${full}`); return tr.ok ? await tr.json() : null; }
+      catch { return null; }
+    }));
+    team.forEach(r => { if (r && !r.private) { r.owner_login = r.owner.login; list.push(r); } });
     await Promise.all(list.map(async r => {
       try { const lr = await fetch(r.languages_url); r.languages = lr.ok ? await lr.json() : {}; }
       catch { r.languages = {}; }
     }));
-    const slim = list.map(({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages }) =>
-      ({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages }));
-    store.sset("gh-repos", JSON.stringify({ t: Date.now(), data: slim }));
+    const slim = list.map(({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages, owner_login }) =>
+      ({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages, owner: owner_login }));
+    store.sset("gh-repos-v2", JSON.stringify({ t: Date.now(), data: slim }));
     return slim;
   };
 
   renderProjects(sortRepos([...FALLBACK]));
   loadRepos().then(repos => {
     if (!repos.length) return;
+    FALLBACK.forEach(f => { if (f.owner && !repos.some(r => r.name === f.name)) repos.push(f); });
     renderProjects(sortRepos(repos));
     const rc = $("#repoCount");
     rc.dataset.count = repos.length;
@@ -458,13 +530,47 @@
   cvModal.addEventListener("click", e => { if (e.target === cvModal) closeCv(); });
   addEventListener("keydown", e => { if (e.key === "Escape") closeCv(); });
 
-  /* ---------- Lightbox ---------- */
-  const lb = $("#lightbox");
-  const openLb = () => { lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); };
-  const closeLb = () => { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); };
-  $("#openBoard").addEventListener("click", openLb);
-  $("#openBoard2").addEventListener("click", openLb);
-  $("#lbClose").addEventListener("click", closeLb);
-  lb.addEventListener("click", e => { if (e.target === lb) closeLb(); });
+  /* ---------- Opening: boot screen → hero entrance ---------- */
+  $$(".hero .cta > *, .socials a, .hero-tags li").forEach(el => el.style.setProperty("--j", [...el.parentElement.children].indexOf(el)));
+  let heroStarted = false;
+  const startHero = () => {
+    if (heroStarted) return;
+    heroStarted = true;
+    root.classList.add("go");
+    bornAt = performance.now();
+    if (!reduced) scrambleName();
+    startTyped();
+  };
+  const intro = $("#intro");
+  const showIntro = intro && !reduced && !root.classList.contains("no-intro");
+  if (!showIntro) {
+    intro?.remove();
+    requestAnimationFrame(startHero);
+  } else {
+    store.sset("introSeen", "1");
+    document.body.style.overflow = "hidden";
+    $$(".intro-line", intro).forEach((l, i) => setTimeout(() => l.classList.add("on"), 200 + i * 320));
+    const pct = $("#introPct"), bar = $("#introBar"), t0 = performance.now(), dur = 1300;
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      intro.classList.add("done");
+      document.body.style.overflow = "";
+      setTimeout(startHero, 220);
+      setTimeout(() => intro.remove(), 1200);
+    };
+    const tick = t => {
+      if (finished) return;
+      const p = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - p, 3);
+      pct.textContent = Math.round(e * 100) + "%";
+      bar.style.transform = `scaleX(${e})`;
+      if (p < 1) requestAnimationFrame(tick); else setTimeout(finish, 220);
+    };
+    requestAnimationFrame(tick);
+    intro.addEventListener("click", finish);
+    addEventListener("keydown", finish, { once: true });
+  }
+
   addEventListener("keydown", e => { if (e.key === "Escape") closeLb(); });
 })();
