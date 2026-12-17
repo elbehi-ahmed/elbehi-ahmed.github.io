@@ -79,6 +79,19 @@ svg.fill { fill: currentColor; stroke: none; }
   background: var(--surface); color: var(--text); cursor: pointer; display: grid; place-items: center;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.lang-btn {
+  position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; align-items: center; height: 38px; padding: 3px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--surface); cursor: pointer;
+  font: 700 12px "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--muted);
+}
+.lang-btn::before {
+  content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 7px;
+  background: var(--grad); transition: translate .35s cubic-bezier(.2, .8, .2, 1);
+}
+.lang-btn[data-lang="fr"]::before { translate: 100% 0; }
+.lang-btn span { position: relative; padding: 0 9px; line-height: 30px; transition: color .25s; }
+.lang-btn[data-lang="en"] [data-l="en"], .lang-btn[data-lang="fr"] [data-l="fr"] { color: #04120c; }
+.lang-btn:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
 .burger { display: none; flex-direction: column; align-items: center; justify-content: center; gap: 5px; }
 .burger span { width: 16px; height: 2px; background: currentColor; border-radius: 2px; transition: transform .3s; }
 .burger.open span:first-child { transform: translateY(3.5px) rotate(45deg); }

@@ -30,9 +30,9 @@
     <div class="intro-core">
       <div class="intro-mark">AE</div>
       <div class="intro-log mono">
-        <p class="intro-line"><span class="c">➜</span> establishing secure session…</p>
-        <p class="intro-line"><span class="c">✔</span> handshake complete · TLS 1.3</p>
-        <p class="intro-line"><span class="c">✔</span> loading portfolio</p>
+        <p class="intro-line"><span class="c">➜</span> <span data-i18n="intro1">establishing secure session…</span></p>
+        <p class="intro-line"><span class="c">✔</span> <span data-i18n="intro2">handshake complete · TLS 1.3</span></p>
+        <p class="intro-line"><span class="c">✔</span> <span data-i18n="intro3">loading portfolio</span></p>
       </div>
       <div class="intro-bar"><i id="introBar"></i></div>
       <div class="intro-pct mono" id="introPct">0%</div>
@@ -45,17 +45,18 @@
   <header class="nav" id="nav">
     <a href="#top" class="brand"><span class="brand-mark">AE</span><span class="brand-text">elbahi<span class="accent">.dev</span></span></a>
     <nav class="nav-links" id="navLinks">
-      <a href="#about">About</a>
-      <a href="#skills">Skills</a>
-      <a href="#projects">Projects</a>
-      <a href="#journey">Journey</a>
-      <a href="#certs">Certifications</a>
-      <a href="#contact">Contact</a>
+      <a href="#about" data-i18n="nav.about">About</a>
+      <a href="#skills" data-i18n="nav.skills">Skills</a>
+      <a href="#projects" data-i18n="nav.projects">Projects</a>
+      <a href="#journey" data-i18n="nav.journey">Journey</a>
+      <a href="#certs" data-i18n="nav.certs">Certifications</a>
+      <a href="#contact" data-i18n="nav.contact">Contact</a>
     </nav>
     <div class="nav-actions">
       <button class="btn cv-nav small" data-cv>
         <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
         CV</button>
+      <button class="lang-btn" id="langToggle" aria-label="Passer en français" title="Français / English"><span data-l="en">EN</span><span data-l="fr">FR</span></button>
       <button class="icon-btn burger" id="burger" aria-label="Menu"><span></span><span></span></button>
     </div>
   </header>
@@ -67,18 +68,18 @@
       <div class="scan" aria-hidden="true"></div>
       <div class="hero-inner container">
         <div class="hero-copy">
-          <div class="pill h-in" style="--i:0"><span class="dot"></span> Open to internships · Tunis · On-site / Hybrid / Remote</div>
+          <div class="pill h-in" style="--i:0"><span class="dot"></span> <span data-i18n="pill">Open to internships · Tunis · On-site / Hybrid / Remote</span></div>
           <h1>
-            <span class="hi h-in" style="--i:1">Hi, I'm</span>
+            <span class="hi h-in" style="--i:1" data-i18n="hi">Hi, I'm</span>
             <span class="name" data-scramble="Ahmed Elbahi">Ahmed Elbahi</span>
           </h1>
           <p class="role h-in" style="--i:4"><span class="mono prompt">&gt;</span> <span id="typed" class="mono"></span><span class="caret"></span></p>
-          <p class="lead h-in" style="--i:5">3rd-year Networking &amp; Telecom Engineering student at <strong>INSAT</strong>. I break things to understand them — cryptography, hashing, CTFs — and build things that connect: IoT systems, Android apps and secure web platforms.</p>
+          <p class="lead h-in" style="--i:5" data-i18n="lead">3rd-year Networking &amp; Telecom Engineering student at <strong>INSAT</strong>. I break things to understand them — cryptography, hashing, CTFs — and build things that connect: IoT systems, Android apps and secure web platforms.</p>
           <div class="cta">
-            <a class="btn primary magnetic" href="#projects">View my work <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn primary magnetic" href="#projects"><span data-i18n="cta.work">View my work</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <button class="btn ghost magnetic" data-cv>
               <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
-              View CV</button>
+              <span data-i18n="cta.cv">View CV</span></button>
             <a class="btn ghost magnetic" href="https://www.linkedin.com/in/elbahi-ahmed-36b419376/" target="_blank" rel="noopener">
               <svg viewBox="0 0 24 24" class="fill"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg>
               LinkedIn</a>
@@ -93,7 +94,7 @@
             <a href="mailto:ahmed.elbehi@insat.ucar.tn" aria-label="Email" title="ahmed.elbehi@insat.ucar.tn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
             <a href="tel:+21626859610" aria-label="Phone" title="+216 26 859 610"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
           </div>
-          <ul class="hero-tags">
+          <ul class="hero-tags" data-i18n="tags">
             <li>Cybersecurity</li><li>Cryptography</li><li>Networking</li><li>IoT</li><li>Android</li>
           </ul>
         </div>
@@ -102,7 +103,7 @@
           <div class="photo-frame tilt">
             <div class="ring"></div>
             <img src="assets/ahmed-portrait.jpg" alt="Portrait of Ahmed Elbahi" width="1200" height="1500" />
-            <div class="photo-badge b1"><span class="mono">3×</span> Cisco CCNA badges</div>
+            <div class="photo-badge b1"><span class="mono">3×</span> <span data-i18n="badge1">Cisco CCNA badges</span></div>
             <div class="photo-badge b2"><span class="live"></span> Securinets INSAT</div>
           </div>
         </div>
@@ -119,17 +120,17 @@
     <!-- ABOUT -->
     <section id="about" class="section container">
       <div class="section-head reveal">
-        <span class="eyebrow mono">01 / about</span>
-        <h2>Engineer in training, <span class="grad">security‑minded</span> by default.</h2>
+        <span class="eyebrow mono" data-i18n="about.eyebrow">01 / about</span>
+        <h2 data-i18n="about.title">Engineer in training, <span class="grad">security‑minded</span> by default.</h2>
       </div>
       <div class="about-grid">
         <div class="about-text reveal">
-          <p>I'm a 3rd-year Networking &amp; Telecommunications Engineering student at the <strong>Institut National des Sciences Appliquées et de Technologie (INSAT)</strong> in Tunis. My focus is cybersecurity — I like going down to the bits: implementing hash functions from scratch in C, reproducing attacks on RSA, and solving CTF challenges with the <strong>Securinets INSAT</strong> club.</p>
-          <p>I also enjoy building complete systems end to end: an IoT smart-lighting platform driven by an Android app over MQTT, a multi-threaded TCP/UDP monitoring server in pure Python, and a Symfony web platform that manages a student's academic life with role-based access and invite-only registration.</p>
+          <p data-i18n="about.p1">I'm a 3rd-year Networking &amp; Telecommunications Engineering student at the <strong>Institut National des Sciences Appliquées et de Technologie (INSAT)</strong> in Tunis. My focus is cybersecurity — I like going down to the bits: implementing hash functions from scratch in C, reproducing attacks on RSA, and solving CTF challenges with the <strong>Securinets INSAT</strong> club.</p>
+          <p data-i18n="about.p2">I also enjoy building complete systems end to end: an IoT smart-lighting platform driven by an Android app over MQTT, a multi-threaded TCP/UDP monitoring server in pure Python, and a Symfony web platform that manages a student's academic life with role-based access and invite-only registration.</p>
           <div class="stats">
-            <div class="stat"><span class="num" data-count="10" id="repoCount">0</span><span class="lbl">GitHub projects</span></div>
-            <div class="stat"><span class="num" data-count="2">0</span><span class="lbl">Tech clubs</span></div>
-            <div class="stat"><span class="num" data-count="3">0</span><span class="lbl">Cisco certifications</span></div>
+            <div class="stat"><span class="num" data-count="9" id="repoCount">0</span><span class="lbl" data-i18n="stat.repos">GitHub projects</span></div>
+            <div class="stat"><span class="num" data-count="2">0</span><span class="lbl" data-i18n="stat.clubs">Tech clubs</span></div>
+            <div class="stat"><span class="num" data-count="3">0</span><span class="lbl" data-i18n="stat.certs">Cisco certifications</span></div>
             <div class="stat"><span class="num txt">TB</span><span class="lbl">Bac Sciences</span></div>
           </div>
         </div>
@@ -143,32 +144,32 @@
     <!-- SKILLS -->
     <section id="skills" class="section container">
       <div class="section-head reveal">
-        <span class="eyebrow mono">02 / skills</span>
-        <h2>What I work with</h2>
+        <span class="eyebrow mono" data-i18n="skills.eyebrow">02 / skills</span>
+        <h2 data-i18n="skills.title">What I work with</h2>
       </div>
       <div class="skills-grid">
         <article class="skill-card reveal tilt">
           <div class="skill-icon"><svg viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <h3>Security &amp; Crypto</h3>
-          <p>Cryptanalysis, hash functions, CTF problem solving.</p>
-          <ul class="chips"><li>RSA / Wiener's attack</li><li>SHA‑2 · SHA‑3 · BLAKE2</li><li>MD5 · SHA‑1</li><li>CTF</li><li>Secure auth &amp; CSRF</li></ul>
+          <h3 data-i18n="sk1.h">Security &amp; Crypto</h3>
+          <p data-i18n="sk1.p">Cryptanalysis, hash functions, CTF problem solving.</p>
+          <ul class="chips"><li data-i18n="sk1.c1">RSA / Wiener's attack</li><li>SHA‑2 · SHA‑3 · BLAKE2</li><li>MD5 · SHA‑1</li><li>CTF</li><li data-i18n="sk1.c2">Secure auth &amp; CSRF</li></ul>
         </article>
         <article class="skill-card reveal tilt">
           <div class="skill-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 12h3M13.5 10.5l4-4M13.5 13.5l4 4"/></svg></div>
-          <h3>Networking &amp; IoT</h3>
-          <p>Connected devices and the protocols between them.</p>
-          <ul class="chips"><li>Cisco CCNA (3/3)</li><li>Routing &amp; switching</li><li>OSPF · ACL · NAT</li><li>MQTT · HiveMQ</li><li>ESP32</li><li>TCP/IP · Sockets</li></ul>
+          <h3 data-i18n="sk2.h">Networking &amp; IoT</h3>
+          <p data-i18n="sk2.p">Connected devices and the protocols between them.</p>
+          <ul class="chips"><li>Cisco CCNA (3/3)</li><li data-i18n="sk2.c1">Routing &amp; switching</li><li>OSPF · ACL · NAT</li><li>MQTT · HiveMQ</li><li>ESP32</li><li>TCP/IP · Sockets</li></ul>
         </article>
         <article class="skill-card reveal tilt">
           <div class="skill-icon"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div>
-          <h3>Languages</h3>
-          <p>From low-level C to mobile and web.</p>
+          <h3 data-i18n="sk3.h">Languages</h3>
+          <p data-i18n="sk3.p">From low-level C to mobile and web.</p>
           <ul class="chips"><li>C</li><li>Python</li><li>Kotlin</li><li>C++ (Arduino)</li><li>PHP</li><li>JavaScript</li></ul>
         </article>
         <article class="skill-card reveal tilt">
           <div class="skill-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
-          <h3>Frameworks &amp; Tools</h3>
-          <p>Shipping working software, not just code.</p>
+          <h3 data-i18n="sk4.h">Frameworks &amp; Tools</h3>
+          <p data-i18n="sk4.p">Shipping working software, not just code.</p>
           <ul class="chips"><li>Android · Room</li><li>Symfony · Doctrine</li><li>MySQL</li><li>Docker</li><li>Git · Linux</li></ul>
         </article>
       </div>
@@ -177,18 +178,18 @@
     <!-- PROJECTS -->
     <section id="projects" class="section container">
       <div class="section-head reveal">
-        <span class="eyebrow mono">03 / projects</span>
-        <h2>Selected work</h2>
-        <p class="sub">Synced live from <a href="https://github.com/elbehi-ahmed" target="_blank" rel="noopener">github.com/elbehi-ahmed</a>, including team projects I build with friends.</p>
+        <span class="eyebrow mono" data-i18n="projects.eyebrow">03 / projects</span>
+        <h2 data-i18n="projects.title">Selected work</h2>
+        <p class="sub" data-i18n="projects.sub">Synced live from <a href="https://github.com/elbehi-ahmed" target="_blank" rel="noopener">github.com/elbehi-ahmed</a>, including team projects I build with friends.</p>
       </div>
       <div class="filters reveal" id="filters" role="tablist">
-        <button class="active" data-filter="all">All</button>
-        <button data-filter="security">Security</button>
-        <button data-filter="networking">Networking</button>
+        <button class="active" data-filter="all" data-i18n="f.all">All</button>
+        <button data-filter="security" data-i18n="f.security">Security</button>
+        <button data-filter="networking" data-i18n="f.networking">Networking</button>
         <button data-filter="iot">IoT &amp; Mobile</button>
-        <button data-filter="ai">AI &amp; Optimization</button>
+        <button data-filter="ai" data-i18n="f.ai">AI &amp; Optimization</button>
         <button data-filter="web">Web</button>
-        <button data-filter="systems">Systems / C</button>
+        <button data-filter="systems" data-i18n="f.systems">Systems / C</button>
       </div>
       <div class="projects-grid" id="projectsGrid"></div>
     </section>
@@ -196,41 +197,41 @@
     <!-- JOURNEY -->
     <section id="journey" class="section container">
       <div class="section-head reveal">
-        <span class="eyebrow mono">04 / journey</span>
-        <h2>Clubs &amp; education</h2>
+        <span class="eyebrow mono" data-i18n="journey.eyebrow">04 / journey</span>
+        <h2 data-i18n="journey.title">Clubs &amp; education</h2>
       </div>
       <div class="journey-grid">
         <ol class="timeline">
           <li class="reveal">
             <span class="t-dot"></span>
             <div class="t-card">
-              <div class="t-top"><span class="t-date mono">2026 — 2027</span><span class="t-tag">Club</span></div>
-              <h3>Active Member · Android Club INSAT</h3>
-              <p>Mobile development with Kotlin and Android — workshops, team projects and apps connected to real hardware.</p>
+              <div class="t-top"><span class="t-date mono">2026 — 2027</span><span class="t-tag" data-i18n="tag.club">Club</span></div>
+              <h3 data-i18n="j1.h">Active Member · Android Club INSAT</h3>
+              <p data-i18n="j1.p">Mobile development with Kotlin and Android — workshops, team projects and apps connected to real hardware.</p>
             </div>
           </li>
           <li class="reveal">
             <span class="t-dot"></span>
             <div class="t-card">
-              <div class="t-top"><span class="t-date mono">2025 — Present</span><span class="t-tag sec">Club</span></div>
-              <h3>Active Member · Securinets INSAT</h3>
-              <p>Cybersecurity club at INSAT — CTF competitions, cryptography, web &amp; system security training.</p>
+              <div class="t-top"><span class="t-date mono" data-i18n="j2.d">2025 — Present</span><span class="t-tag sec" data-i18n="tag.club">Club</span></div>
+              <h3 data-i18n="j2.h">Active Member · Securinets INSAT</h3>
+              <p data-i18n="j2.p">Cybersecurity club at INSAT — CTF competitions, cryptography, web &amp; system security training.</p>
             </div>
           </li>
           <li class="reveal">
             <span class="t-dot"></span>
             <div class="t-card">
-              <div class="t-top"><span class="t-date mono">2024 — Present · 3rd year</span><span class="t-tag edu">Education</span></div>
-              <h3>Networking &amp; Telecommunications Engineering · INSAT</h3>
+              <div class="t-top"><span class="t-date mono" data-i18n="j3.d">2024 — Present · 3rd year</span><span class="t-tag edu" data-i18n="tag.edu">Education</span></div>
+              <h3 data-i18n="j3.h">Networking &amp; Telecommunications Engineering · INSAT</h3>
               <p>Institut National des Sciences Appliquées et de Technologie, Tunis.</p>
             </div>
           </li>
           <li class="reveal">
             <span class="t-dot"></span>
             <div class="t-card">
-              <div class="t-top"><span class="t-date mono">2024</span><span class="t-tag edu">Education</span></div>
+              <div class="t-top"><span class="t-date mono">2024</span><span class="t-tag edu" data-i18n="tag.edu">Education</span></div>
               <h3>Baccalauréat Sciences · Mention Très Bien</h3>
-              <p>Graduated with highest honours (mention Très Bien) in the sciences track.</p>
+              <p data-i18n="j4.p">Graduated with highest honours (mention Très Bien) in the sciences track.</p>
             </div>
           </li>
         </ol>
@@ -241,9 +242,9 @@
     <!-- CERTIFICATIONS -->
     <section id="certs" class="section container">
       <div class="section-head reveal">
-        <span class="eyebrow mono">05 / certifications</span>
-        <h2>Cisco <span class="grad">CCNA</span> track — 3 of 3 completed</h2>
-        <p class="sub">Verified badges issued by Cisco Networking Academy. Click a card to verify it on Credly.</p>
+        <span class="eyebrow mono" data-i18n="certs.eyebrow">05 / certifications</span>
+        <h2 data-i18n="certs.title">Cisco <span class="grad">CCNA</span> track — 3 of 3 completed</h2>
+        <p class="sub" data-i18n="certs.sub">Verified badges issued by Cisco Networking Academy. Click a card to verify it on Credly.</p>
       </div>
       <div class="certs-track reveal" aria-hidden="true"><span style="--p:1"></span></div>
       <div class="certs-grid">
@@ -251,22 +252,22 @@
           <span class="cert-step mono">01</span>
           <img src="assets/badges/ccna-itn.png" alt="Cisco CCNA: Introduction to Networks badge" width="352" height="352" loading="lazy" />
           <h3>CCNA: Introduction to Networks</h3>
-          <p>Network fundamentals, IPv4/IPv6 addressing, Ethernet, basic device configuration.</p>
-          <div class="cert-foot"><span class="mono">Issued Feb 2026</span><span class="verify">Verify ↗</span></div>
+          <p data-i18n="c1.p">Network fundamentals, IPv4/IPv6 addressing, Ethernet, basic device configuration.</p>
+          <div class="cert-foot"><span class="mono" data-i18n="c1.d">Issued Feb 2026</span><span class="verify" data-i18n="verify">Verify ↗</span></div>
         </a>
         <a class="cert reveal tilt" href="https://www.credly.com/badges/f3790d20-e8ef-4705-a47d-21b5ab360c4f" target="_blank" rel="noopener">
           <span class="cert-step mono">02</span>
           <img src="assets/badges/ccna-srwe.png" alt="Cisco CCNA: Switching, Routing, and Wireless Essentials badge" width="352" height="352" loading="lazy" />
           <h3>CCNA: Switching, Routing &amp; Wireless Essentials</h3>
-          <p>VLANs, inter-VLAN routing, STP, EtherChannel, DHCP, WLANs and static routing.</p>
-          <div class="cert-foot"><span class="mono">Issued Sep 2026</span><span class="verify">Verify ↗</span></div>
+          <p data-i18n="c2.p">VLANs, inter-VLAN routing, STP, EtherChannel, DHCP, WLANs and static routing.</p>
+          <div class="cert-foot"><span class="mono" data-i18n="c2.d">Issued Sep 2026</span><span class="verify" data-i18n="verify">Verify ↗</span></div>
         </a>
         <a class="cert reveal tilt" href="https://www.credly.com/badges/e928fe2b-ffb3-4d6e-a502-926c4a1540fc" target="_blank" rel="noopener">
           <span class="cert-step mono">03</span>
           <img src="assets/badges/ccna-ensa.png" alt="Cisco CCNA: Enterprise Networking, Security, and Automation badge" width="352" height="352" loading="lazy" />
           <h3>CCNA: Enterprise Networking, Security &amp; Automation</h3>
-          <p>OSPF, ACLs, NAT, VPN/IPsec, network security, QoS and automation concepts.</p>
-          <div class="cert-foot"><span class="mono">Issued Oct 2026</span><span class="verify">Verify ↗</span></div>
+          <p data-i18n="c3.p">OSPF, ACLs, NAT, VPN/IPsec, network security, QoS and automation concepts.</p>
+          <div class="cert-foot"><span class="mono" data-i18n="c3.d">Issued Oct 2026</span><span class="verify" data-i18n="verify">Verify ↗</span></div>
         </a>
       </div>
     </section>
@@ -274,14 +275,14 @@
     <!-- CONTACT -->
     <section id="contact" class="section container">
       <div class="contact-card reveal">
-        <span class="eyebrow mono">06 / contact</span>
-        <h2>Let's build something <span class="grad">secure</span>.</h2>
-        <p>Looking for internships and projects in cybersecurity, networking, IoT or mobile. Reach out on any channel below, or grab my CV.</p>
+        <span class="eyebrow mono" data-i18n="contact.eyebrow">06 / contact</span>
+        <h2 data-i18n="contact.title">Let's build something <span class="grad">secure</span>.</h2>
+        <p data-i18n="contact.p">Looking for internships and projects in cybersecurity, networking, IoT or mobile. Reach out on any channel below, or grab my CV.</p>
         <div class="cta center">
-          <button class="btn primary magnetic" data-cv>View my CV</button>
+          <button class="btn primary magnetic" data-cv data-i18n="contact.cv">View my CV</button>
           <a class="btn ghost magnetic" href="assets/Ahmed-Elbahi-CV.pdf" download>
             <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
-            Download CV</a>
+            <span data-i18n="contact.dl">Download CV</span></a>
         </div>
         <div class="contact-grid">
           <a class="c-item" href="mailto:ahmed.elbehi@insat.ucar.tn">
@@ -289,7 +290,7 @@
             <span><small>Email</small><b>ahmed.elbehi@insat.ucar.tn</b></span></a>
           <a class="c-item" href="tel:+21626859610">
             <span class="c-ic"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span>
-            <span><small>Phone / WhatsApp</small><b class="mono">+216 26 859 610</b></span></a>
+            <span><small data-i18n="contact.phone">Phone / WhatsApp</small><b class="mono">+216 26 859 610</b></span></a>
           <a class="c-item" href="https://www.linkedin.com/in/elbahi-ahmed-36b419376/" target="_blank" rel="noopener">
             <span class="c-ic"><svg viewBox="0 0 24 24" class="fill"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg></span>
             <span><small>LinkedIn</small><b>Elbahi Ahmed</b></span></a>
@@ -306,7 +307,7 @@
 
   <footer class="footer container">
     <span>© <span id="year"></span> Ahmed Elbahi</span>
-    <span class="mono muted">Tunis, Tunisia · built by hand, no templates</span>
+    <span class="mono muted" data-i18n="footer">Tunis, Tunisia · built by hand, no templates</span>
   </footer>
 
   <!-- CV viewer -->
@@ -315,22 +316,23 @@
       <div class="cv-head">
         <span class="mono">Ahmed-Elbahi-CV.pdf</span>
         <div class="cv-actions">
-          <a class="btn ghost small" href="assets/Ahmed-Elbahi-CV.pdf" target="_blank" rel="noopener">Open in new tab</a>
+          <a class="btn ghost small" href="assets/Ahmed-Elbahi-CV.pdf" target="_blank" rel="noopener" data-i18n="cv.newtab">Open in new tab</a>
           <a class="btn primary small" href="assets/Ahmed-Elbahi-CV.pdf" download>
-            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> Download</a>
+            <svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg> <span data-i18n="cv.dl">Download</span></a>
           <button class="icon-btn" id="cvClose" aria-label="Close">×</button>
         </div>
       </div>
       <div class="cv-body">
         <iframe id="cvFrame" title="CV preview"></iframe>
         <div class="cv-missing" id="cvMissing">
-          <p>The CV preview couldn't load here.</p>
-          <a class="btn primary small" href="assets/Ahmed-Elbahi-CV.pdf" target="_blank" rel="noopener">Open the PDF</a>
+          <p data-i18n="cv.missing">The CV preview couldn't load here.</p>
+          <a class="btn primary small" href="assets/Ahmed-Elbahi-CV.pdf" target="_blank" rel="noopener" data-i18n="cv.open">Open the PDF</a>
         </div>
       </div>
     </div>
   </div>
 
+  <script src="i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

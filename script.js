@@ -15,6 +15,45 @@
 
   const root = document.documentElement;
 
+  /* ---------- Language (EN / FR) ---------- */
+  // English is written in the page; French comes from i18n.js (window.I18N_FR), keyed by data-i18n.
+  const FR = window.I18N_FR || null;
+  let lang = store.get("lang");
+  if (lang !== "en" && lang !== "fr") lang = /^fr\b/i.test(navigator.language || "") ? "fr" : "en";
+  if (!FR) lang = "en";
+  const isFr = () => lang === "fr";
+  const metaDesc = $('meta[name="description"]');
+  const EN_META = { title: document.title, description: metaDesc ? metaDesc.content : "" };
+  const langBtn = $("#langToggle");
+  const applyStatic = () => {
+    root.lang = lang;
+    $$("[data-i18n]").forEach(el => {
+      if (el.dataset.en === undefined) el.dataset.en = el.innerHTML;
+      const fr = FR && FR.text[el.dataset.i18n];
+      const next = isFr() && fr != null ? fr : el.dataset.en;
+      if (el.innerHTML !== next) el.innerHTML = next;
+    });
+    document.title = isFr() ? FR.meta.title : EN_META.title;
+    if (metaDesc) metaDesc.content = isFr() ? FR.meta.description : EN_META.description;
+    if (langBtn) {
+      langBtn.dataset.lang = lang;
+      langBtn.setAttribute("aria-label", isFr() ? FR.ui.switchTo : "Passer en français");
+    }
+  };
+  const langListeners = [];
+  const setLang = l => {
+    if (l === lang) return;
+    lang = l;
+    store.set("lang", l);
+    applyStatic();
+    langListeners.forEach(fn => fn());
+  };
+  applyStatic();
+  if (langBtn) {
+    if (!FR) langBtn.hidden = true;
+    langBtn.addEventListener("click", () => setLang(isFr() ? "en" : "fr"));
+  }
+
   /* ---------- Nav, burger, progress, active link ---------- */
   const nav = $("#nav"), progress = $("#progress"), links = $("#navLinks"), burger = $("#burger");
   burger.addEventListener("click", () => { links.classList.toggle("open"); burger.classList.toggle("open"); });
@@ -78,7 +117,7 @@
   };
 
   /* ---------- Typed roles ---------- */
-  const roles = [
+  const ROLES_EN = [
     "Networking & Telecom Engineering student",
     "Cybersecurity & cryptography enthusiast",
     "CTF player @ Securinets INSAT",
@@ -86,46 +125,60 @@
     "Android & IoT developer",
   ];
   const typed = $("#typed");
+  const roles = () => (isFr() ? FR.roles : ROLES_EN);
   let startTyped = () => {};
-  if (reduced) typed.textContent = roles[0];
-  else {
+  if (reduced) {
+    typed.textContent = roles()[0];
+    langListeners.push(() => { typed.textContent = roles()[0]; });
+  } else {
     let r = 0, i = 0, del = false;
+    langListeners.push(() => { i = 0; del = false; }); // restart the current line in the new language
     const loop = () => {
-      const word = roles[r];
+      const list = roles(), word = list[r % list.length];
       typed.textContent = word.slice(0, i);
       if (!del && i < word.length) { i++; setTimeout(loop, 45 + Math.random() * 40); }
       else if (!del) { del = true; setTimeout(loop, 1800); }
       else if (i > 0) { i--; setTimeout(loop, 22); }
-      else { del = false; r = (r + 1) % roles.length; setTimeout(loop, 300); }
+      else { del = false; r = (r + 1) % roles().length; setTimeout(loop, 300); }
     };
     startTyped = () => setTimeout(loop, 1250);
   }
 
   /* ---------- Terminal ---------- */
-  const termLines = [
+  const TERM_EN = {
+    whoami: "ahmed.elbahi — 3rd-year Networking & Telecom Eng. @ INSAT",
+    focus: ["cybersecurity", "cryptography", "IoT", "android"],
+    bac: "Baccalauréat Sciences 2024 — mention Très Bien",
+    status: "✔ open to internships",
+  };
+  const termLines = () => {
+    const t = isFr() ? FR.term : TERM_EN;
+    return [
     { cmd: "whoami" },
-    { out: [["", "ahmed.elbahi — 3rd-year Networking & Telecom Eng. @ INSAT"]] },
+    { out: [["", t.whoami]] },
     { cmd: "cat focus.txt" },
-    { out: [["k", "cybersecurity"], ["m", " · "], ["k", "cryptography"], ["m", " · "], ["k", "IoT"], ["m", " · "], ["k", "android"]] },
+    { out: t.focus.flatMap((w, i) => (i ? [["m", " · "], ["k", w]] : [["k", w]])) },
     { cmd: "ls clubs/" },
     { out: [["", "securinets_insat/   "], ["m", "# 2025 → now"]] },
     { out: [["", "android_club_insat/ "], ["m", "# 2026 → 2027"]] },
     { cmd: "ls certs/ --issuer=cisco" },
     { out: [["k", "ccna-itn.badge  ccna-srwe.badge  ccna-ensa.badge"]] },
     { cmd: "ls projects/ --team" },
-    { out: [["k", "routeguard-lab/  agrisense-ai/  hopital-ro/  esp32-wifi-scanner/"]] },
+    { out: [["k", "routeguard-lab/  agrisense-ai/  hopital-ro/"]] },
     { cmd: "./achievements --top" },
-    { out: [["w", "[TB] "], ["", "Baccalauréat Sciences 2024 — mention Très Bien"]] },
+    { out: [["w", "[TB] "], ["", t.bac]] },
     { cmd: "echo $STATUS" },
-    { out: [["c", "✔ open to internships"]] },
-  ];
+    { out: [["c", t.status]] },
+    ];
+  };
   const term = $("#term");
   const prompt = '<span class="c">➜</span> <span class="k">~</span> ';
   const renderOut = segs => segs.map(([c, t]) => c ? `<span class="${c}">${esc(t)}</span>` : esc(t)).join("");
+  let termDone = false;
   const runTerminal = async () => {
     let html = "";
     const sleep = ms => new Promise(r => setTimeout(r, ms));
-    for (const line of termLines) {
+    for (const line of termLines()) {
       if (line.cmd) {
         for (let i = 0; i <= line.cmd.length; i++) {
           term.innerHTML = html + prompt + esc(line.cmd.slice(0, i)) + '<span class="caret"></span>';
@@ -140,7 +193,13 @@
       }
     }
     term.innerHTML = html + prompt + '<span class="caret"></span>';
+    termDone = true;
   };
+  // after it has finished typing, a language switch redraws it at once
+  langListeners.push(() => {
+    if (!termDone) return;
+    term.innerHTML = termLines().map(l => (l.cmd ? prompt + esc(l.cmd) : renderOut(l.out)) + "\n").join("") + prompt + '<span class="caret"></span>';
+  });
   $(".terminal").addEventListener("revealed", runTerminal, { once: true });
 
   /* ---------- Counters ---------- */
@@ -330,15 +389,6 @@
         "Gurobi with automatic HiGHS fallback; Streamlit + Plotly dashboard with Gantt charts and scenario comparison",
       ],
     },
-    "esp32-wifi-scanner": {
-      title: "ESP32 Wi-Fi Scanner & Heatmap", cats: ["iot", "networking"], label: "IoT · Wireless · Team",
-      desc: "Portable Wi-Fi analyser on the ESP32 that scans nearby access points and serves a live signal-strength dashboard from its own web server.",
-      langs: { "C++": 650910, HTML: 18853, C: 17211, Shell: 8382 },
-      points: [
-        "802.11 scanning with SSID, BSSID, RSSI, channel and encryption per access point",
-        "REST API + WebSocket streaming from the board; optional GPS-tagged heatmap with Leaflet",
-      ],
-    },
     "Dictionary-data-stucture": {
       title: "Dictionary (Hash Map) in C", cats: ["systems"], label: "Data structures · C",
       points: [
@@ -353,14 +403,12 @@
     "Youssef-BCHIR/RouteGuard-Lab",
     "Ahmedzaafouri/AgriSense-AI",
     "Ahmedzaafouri/hopital-ro-decision-suite",
-    "Ahmedzaafouri/esp32-wifi-scanner",
   ];
   const FALLBACK = [
     { name: "RouteGuard-Lab", owner: "Youssef-BCHIR", description: "", stargazers_count: 3, html_url: "https://github.com/Youssef-BCHIR/RouteGuard-Lab", homepage: "", pushed_at: "2026-12-08", languages: { Python: 126907, Shell: 20849, HTML: 11906 } },
     { name: "AgriSense-AI", owner: "Ahmedzaafouri", description: "", stargazers_count: 1, html_url: "https://github.com/Ahmedzaafouri/AgriSense-AI", homepage: "", pushed_at: "2026-11-30", languages: { Kotlin: 82992, Python: 72290, JavaScript: 56209, C: 44482 } },
     { name: "socket-monitoring", description: "", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/socket-monitoring`, homepage: "", pushed_at: "2026-11-27", languages: { Python: 154831 } },
     { name: "hopital-ro-decision-suite", owner: "Ahmedzaafouri", description: "", stargazers_count: 0, html_url: "https://github.com/Ahmedzaafouri/hopital-ro-decision-suite", homepage: "", pushed_at: "2026-12-02", languages: { Python: 14485 } },
-    { name: "esp32-wifi-scanner", owner: "Ahmedzaafouri", description: "", stargazers_count: 1, html_url: "https://github.com/Ahmedzaafouri/esp32-wifi-scanner", homepage: "", pushed_at: "2026-07-22", languages: {} },
     { name: "IoT-Smart-Lighting-System", description: "An end-to-end IoT smart solution utilizing an Android app to remotely control and monitor physical hardware appliances via ESP32 and MQTT.", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/IoT-Smart-Lighting-System`, homepage: "", pushed_at: "2026-11-24", languages: { Kotlin: 78932, "C++": 32234 } },
     { name: "university_assistant-", description: "A web platform that brings a student's whole academic life — subjects, assignments, exams and grades — into one place.", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/university_assistant-`, homepage: "", pushed_at: "2026-11-23", languages: { PHP: 257760, Twig: 181012, CSS: 63256, JavaScript: 15881 } },
     { name: "Wiener-s-Attack-RSA", description: "An educational platform and interactive calculator demonstrating Wiener's Attack on RSA cryptography.", stargazers_count: 2, html_url: `https://github.com/${GITHUB_USER}/Wiener-s-Attack-RSA`, homepage: `https://${GITHUB_USER}.github.io/Wiener-s-Attack-RSA/`, pushed_at: "2026-08-25", languages: { Python: 4306 } },
@@ -368,13 +416,19 @@
     { name: "Dictionary-data-stucture", description: "An in-depth study of the Dictionary (Hash Map) data structure implemented in C.", stargazers_count: 1, html_url: `https://github.com/${GITHUB_USER}/Dictionary-data-stucture`, homepage: "", pushed_at: "2026-07-24", languages: { C: 9452, Makefile: 2905 } },
   ];
 
+  const UI_EN = {
+    code: "Code", demo: "Live demo", team: "Team project · with", updated: "updated",
+    today: "today", yesterday: "yesterday",
+    days: n => `${n} days ago`, months: n => `${n} mo ago`, years: n => `${n} yr ago`,
+  };
+  const ui = () => (isFr() ? FR.ui : UI_EN);
   const timeAgo = iso => {
-    const d = (Date.now() - new Date(iso)) / 864e5;
-    if (d < 1) return "today";
-    if (d < 2) return "yesterday";
-    if (d < 30) return `${Math.floor(d)} days ago`;
-    if (d < 365) return `${Math.floor(d / 30)} mo ago`;
-    return `${Math.floor(d / 365)} yr ago`;
+    const d = (Date.now() - new Date(iso)) / 864e5, t = ui();
+    if (d < 1) return t.today;
+    if (d < 2) return t.yesterday;
+    if (d < 30) return t.days(Math.floor(d));
+    if (d < 365) return t.months(Math.floor(d / 30));
+    return t.years(Math.floor(d / 365));
   };
   const icon = {
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
@@ -383,10 +437,13 @@
     ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
   };
 
-  const renderProjects = repos => {
-    const grid = $("#projectsGrid");
+  let shownRepos = [];
+  const renderProjects = (repos, instant = false) => {
+    shownRepos = repos;
+    const grid = $("#projectsGrid"), t = ui();
     grid.innerHTML = repos.map(r => {
-      const meta = CURATED[r.name] || { title: r.name.replace(/[-_]+/g, " ").trim(), cats: ["other"], label: r.language || "Project" };
+      const base = CURATED[r.name] || { title: r.name.replace(/[-_]+/g, " ").trim(), cats: ["other"], label: r.language || "Project" };
+      const meta = { ...base, ...(isFr() && FR.projects[r.name] ? FR.projects[r.name] : {}) };
       const langs = meta.langs || r.languages || {};
       const total = Object.values(langs).reduce((a, b) => a + b, 0) || 1;
       const top = Object.entries(langs).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -394,20 +451,20 @@
       const legend = top.map(([l, v]) => `<span><b style="background:${LANG_COLORS[l] || "#888"}"></b>${esc(l)} ${((v / total) * 100).toFixed(0)}%</span>`).join("");
       const points = (meta.points || []).map(p => `<li>${esc(p)}</li>`).join("");
       return `
-        <article class="project reveal${meta.featured ? " featured" : ""}" data-name="${esc(r.name)}" data-cats="${meta.cats.join(" ")}">
+        <article class="project reveal${instant ? " in" : ""}${meta.featured ? " featured" : ""}" data-name="${esc(r.name)}" data-cats="${meta.cats.join(" ")}">
           <div class="p-top">
             <span class="p-cat">${esc(meta.label)}</span>
-            <div class="p-meta"><span>${icon.star}${r.stargazers_count}</span>${r.pushed_at ? `<span class="updated">updated ${timeAgo(r.pushed_at)}</span>` : ""}</div>
+            <div class="p-meta"><span>${icon.star}${r.stargazers_count}</span>${r.pushed_at ? `<span class="updated">${esc(t.updated)} ${timeAgo(r.pushed_at)}</span>` : ""}</div>
           </div>
           <h3>${esc(meta.title)}</h3>
-          ${r.owner ? `<a class="p-team" href="https://github.com/${esc(r.owner)}" target="_blank" rel="noopener">${icon.team}Team project · with @${esc(r.owner)}</a>` : ""}
+          ${r.owner ? `<a class="p-team" href="https://github.com/${esc(r.owner)}" target="_blank" rel="noopener">${icon.team}${esc(t.team)} @${esc(r.owner)}</a>` : ""}
           <p>${esc(meta.desc || r.description || "")}</p>
           ${points ? `<ul class="p-points">${points}</ul>` : ""}
           ${top.length ? `<div class="langbar">${bar}</div><div class="langs">${legend}</div>` : ""}
           <div class="p-bottom">
             <div class="p-links">
-              <a href="${r.html_url}" target="_blank" rel="noopener">${icon.code}Code</a>
-              ${r.homepage ? `<a href="${r.homepage}" target="_blank" rel="noopener">${icon.ext}Live demo</a>` : ""}
+              <a href="${r.html_url}" target="_blank" rel="noopener">${icon.code}${esc(t.code)}</a>
+              ${r.homepage ? `<a href="${r.homepage}" target="_blank" rel="noopener">${icon.ext}${esc(t.demo)}</a>` : ""}
             </div>
           </div>
         </article>`;
@@ -418,6 +475,7 @@
   };
 
   let currentFilter = "all";
+  langListeners.push(() => renderProjects(shownRepos, true));
   const applyFilter = f => {
     currentFilter = f;
     $$("#projectsGrid .project").forEach(p => {
@@ -438,7 +496,7 @@
   });
 
   const loadRepos = async () => {
-    const cached = store.sget("gh-repos-v2");
+    const cached = store.sget("gh-repos-v3");
     if (cached) {
       try {
         const { t, data } = JSON.parse(cached);
@@ -459,7 +517,7 @@
     }));
     const slim = list.map(({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages, owner_login }) =>
       ({ name, description, stargazers_count, html_url, homepage, pushed_at, language, languages, owner: owner_login }));
-    store.sset("gh-repos-v2", JSON.stringify({ t: Date.now(), data: slim }));
+    store.sset("gh-repos-v3", JSON.stringify({ t: Date.now(), data: slim }));
     return slim;
   };
 
