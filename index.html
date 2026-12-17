@@ -16,8 +16,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script>
+    (function (d) {
+      d.classList.add("js");
+      try { if (sessionStorage.getItem("introSeen")) d.classList.add("no-intro"); } catch (e) {}
+      setTimeout(function () { d.classList.add("go", "no-intro"); }, 4500);
+    })(document.documentElement);
+  </script>
 </head>
 <body>
+  <!-- INTRO -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-core">
+      <div class="intro-mark">AE</div>
+      <div class="intro-log mono">
+        <p class="intro-line"><span class="c">➜</span> establishing secure session…</p>
+        <p class="intro-line"><span class="c">✔</span> handshake complete · TLS 1.3</p>
+        <p class="intro-line"><span class="c">✔</span> loading portfolio</p>
+      </div>
+      <div class="intro-bar"><i id="introBar"></i></div>
+      <div class="intro-pct mono" id="introPct">0%</div>
+    </div>
+  </div>
   <div class="progress" id="progress"></div>
   <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
@@ -36,10 +56,6 @@
       <button class="btn cv-nav small" data-cv>
         <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
         CV</button>
-      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
-        <svg class="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-      </button>
       <button class="icon-btn burger" id="burger" aria-label="Menu"><span></span><span></span></button>
     </div>
   </header>
@@ -48,16 +64,17 @@
     <!-- HERO -->
     <section class="hero">
       <canvas id="net" aria-hidden="true"></canvas>
+      <div class="scan" aria-hidden="true"></div>
       <div class="hero-inner container">
         <div class="hero-copy">
-          <div class="pill reveal"><span class="dot"></span> Open to internships · Tunis · On-site / Hybrid / Remote</div>
-          <h1 class="reveal">
-            <span class="hi">Hi, I'm</span>
+          <div class="pill h-in" style="--i:0"><span class="dot"></span> Open to internships · Tunis · On-site / Hybrid / Remote</div>
+          <h1>
+            <span class="hi h-in" style="--i:1">Hi, I'm</span>
             <span class="name" data-scramble="Ahmed Elbahi">Ahmed Elbahi</span>
           </h1>
-          <p class="role reveal"><span class="mono prompt">&gt;</span> <span id="typed" class="mono"></span><span class="caret"></span></p>
-          <p class="lead reveal">3rd-year Networking &amp; Telecom Engineering student at <strong>INSAT</strong>. I break things to understand them — cryptography, hashing, CTFs — and build things that connect: IoT systems, Android apps and secure web platforms.</p>
-          <div class="cta reveal">
+          <p class="role h-in" style="--i:4"><span class="mono prompt">&gt;</span> <span id="typed" class="mono"></span><span class="caret"></span></p>
+          <p class="lead h-in" style="--i:5">3rd-year Networking &amp; Telecom Engineering student at <strong>INSAT</strong>. I break things to understand them — cryptography, hashing, CTFs — and build things that connect: IoT systems, Android apps and secure web platforms.</p>
+          <div class="cta">
             <a class="btn primary magnetic" href="#projects">View my work <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <button class="btn ghost magnetic" data-cv>
               <svg viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
@@ -69,19 +86,19 @@
               <svg viewBox="0 0 24 24" class="fill"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
               GitHub</a>
           </div>
-          <div class="socials reveal">
+          <div class="socials">
             <a href="https://www.facebook.com/Elbehi.Ahmed13" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" class="fill"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22z"/></svg></a>
             <a href="https://www.linkedin.com/in/elbahi-ahmed-36b419376/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" class="fill"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4v11H3zm7 0h3.8v1.5h.05c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.78 2.65 4.78 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91h-4z"/></svg></a>
             <a href="https://github.com/elbehi-ahmed" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" class="fill"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg></a>
             <a href="mailto:ahmed.elbehi@insat.ucar.tn" aria-label="Email" title="ahmed.elbehi@insat.ucar.tn"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
             <a href="tel:+21626859610" aria-label="Phone" title="+216 26 859 610"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></a>
           </div>
-          <ul class="hero-tags reveal">
+          <ul class="hero-tags">
             <li>Cybersecurity</li><li>Cryptography</li><li>Networking</li><li>IoT</li><li>Android</li>
           </ul>
         </div>
 
-        <div class="hero-photo reveal">
+        <div class="hero-photo">
           <div class="photo-frame tilt">
             <div class="ring"></div>
             <img src="assets/ahmed-portrait.jpg" alt="Portrait of Ahmed Elbahi" width="1200" height="1500" />
@@ -108,10 +125,10 @@
       <div class="about-grid">
         <div class="about-text reveal">
           <p>I'm a 3rd-year Networking &amp; Telecommunications Engineering student at the <strong>Institut National des Sciences Appliquées et de Technologie (INSAT)</strong> in Tunis. My focus is cybersecurity — I like going down to the bits: implementing hash functions from scratch in C, reproducing attacks on RSA, and solving CTF challenges with the <strong>Securinets INSAT</strong> club.</p>
-          <p>I also enjoy building complete systems end to end: an IoT smart-lighting platform driven by an Android app over MQTT, and a Symfony web platform that manages a student's academic life with role-based access and invite-only registration.</p>
+          <p>I also enjoy building complete systems end to end: an IoT smart-lighting platform driven by an Android app over MQTT, a multi-threaded TCP/UDP monitoring server in pure Python, and a Symfony web platform that manages a student's academic life with role-based access and invite-only registration.</p>
           <div class="stats">
-            <div class="stat"><span class="num" data-count="5" id="repoCount">0</span><span class="lbl">Public repos</span></div>
-            <div class="stat"><span class="num" data-count="4" data-prefix="#">0</span><span class="lbl">MPI ranking / 11</span></div>
+            <div class="stat"><span class="num" data-count="10" id="repoCount">0</span><span class="lbl">GitHub projects</span></div>
+            <div class="stat"><span class="num" data-count="2">0</span><span class="lbl">Tech clubs</span></div>
             <div class="stat"><span class="num" data-count="3">0</span><span class="lbl">Cisco certifications</span></div>
             <div class="stat"><span class="num txt">TB</span><span class="lbl">Bac Sciences</span></div>
           </div>
@@ -140,7 +157,7 @@
           <div class="skill-icon"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="12" cy="12" r="2"/><path d="M7 12h3M13.5 10.5l4-4M13.5 13.5l4 4"/></svg></div>
           <h3>Networking &amp; IoT</h3>
           <p>Connected devices and the protocols between them.</p>
-          <ul class="chips"><li>Cisco CCNA (3/3)</li><li>Routing &amp; switching</li><li>OSPF · ACL · NAT</li><li>MQTT · HiveMQ</li><li>ESP32</li><li>TCP/IP</li></ul>
+          <ul class="chips"><li>Cisco CCNA (3/3)</li><li>Routing &amp; switching</li><li>OSPF · ACL · NAT</li><li>MQTT · HiveMQ</li><li>ESP32</li><li>TCP/IP · Sockets</li></ul>
         </article>
         <article class="skill-card reveal tilt">
           <div class="skill-icon"><svg viewBox="0 0 24 24"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg></div>
@@ -162,12 +179,14 @@
       <div class="section-head reveal">
         <span class="eyebrow mono">03 / projects</span>
         <h2>Selected work</h2>
-        <p class="sub">Synced live from <a href="https://github.com/elbehi-ahmed" target="_blank" rel="noopener">github.com/elbehi-ahmed</a>.</p>
+        <p class="sub">Synced live from <a href="https://github.com/elbehi-ahmed" target="_blank" rel="noopener">github.com/elbehi-ahmed</a>, including team projects I build with friends.</p>
       </div>
       <div class="filters reveal" id="filters" role="tablist">
         <button class="active" data-filter="all">All</button>
         <button data-filter="security">Security</button>
+        <button data-filter="networking">Networking</button>
         <button data-filter="iot">IoT &amp; Mobile</button>
+        <button data-filter="ai">AI &amp; Optimization</button>
         <button data-filter="web">Web</button>
         <button data-filter="systems">Systems / C</button>
       </div>
@@ -178,7 +197,7 @@
     <section id="journey" class="section container">
       <div class="section-head reveal">
         <span class="eyebrow mono">04 / journey</span>
-        <h2>Clubs, education &amp; achievements</h2>
+        <h2>Clubs &amp; education</h2>
       </div>
       <div class="journey-grid">
         <ol class="timeline">
@@ -201,15 +220,6 @@
           <li class="reveal">
             <span class="t-dot"></span>
             <div class="t-card">
-              <div class="t-top"><span class="t-date mono">Competition</span><span class="t-tag award">Award</span></div>
-              <h3>4th place · MPI Competition — Model Accuracy</h3>
-              <p>Final score <strong class="mono">0.7051</strong> out of 11 finalists on a machine-learning accuracy leaderboard (public + private test sets, notebook bonus).</p>
-              <button class="link-btn" id="openBoard">View leaderboard →</button>
-            </div>
-          </li>
-          <li class="reveal">
-            <span class="t-dot"></span>
-            <div class="t-card">
               <div class="t-top"><span class="t-date mono">2024 — Present · 3rd year</span><span class="t-tag edu">Education</span></div>
               <h3>Networking &amp; Telecommunications Engineering · INSAT</h3>
               <p>Institut National des Sciences Appliquées et de Technologie, Tunis.</p>
@@ -225,18 +235,6 @@
           </li>
         </ol>
 
-        <aside class="award-card reveal tilt">
-          <div class="award-glow"></div>
-          <span class="eyebrow mono">highlight</span>
-          <div class="award-rank"><span class="mono">#</span><span data-count="4">0</span></div>
-          <p class="award-title">MPI Competition<br /><span>Model Accuracy</span></p>
-          <div class="award-bars">
-            <div><span>Public</span><b style="--v:.6824">0.6824</b></div>
-            <div><span>Private</span><b style="--v:.6974">0.6974</b></div>
-            <div><span>Final</span><b style="--v:.7051">0.7051</b></div>
-          </div>
-          <button class="btn ghost small" id="openBoard2">See full leaderboard</button>
-        </aside>
       </div>
     </section>
 
@@ -310,12 +308,6 @@
     <span>© <span id="year"></span> Ahmed Elbahi</span>
     <span class="mono muted">Tunis, Tunisia · built by hand, no templates</span>
   </footer>
-
-  <!-- Lightbox -->
-  <div class="lightbox" id="lightbox" aria-hidden="true">
-    <button class="lb-close" id="lbClose" aria-label="Close">×</button>
-    <img src="assets/mpi-leaderboard.jpg" alt="MPI Competition final leaderboard — Ahmed ElBahi ranked 4th" />
-  </div>
 
   <!-- CV viewer -->
   <div class="cv-modal" id="cvModal" aria-hidden="true" role="dialog" aria-label="Curriculum vitae">
